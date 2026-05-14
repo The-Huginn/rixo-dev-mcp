@@ -1,0 +1,11 @@
+# Review: Java 21 Features
+
+## Modern Java Features
+
+Do NOT flag valid Java 21 features:
+
+- Pattern matching for switch: `switch (status) { case ACTIVE -> "Active"; ... }`
+- Record patterns: `if (obj instanceof Point(int x, int y)) { ... }`
+- Sequenced collections: `list.getFirst()`, `list.getLast()`, `list.reversed()`
+
+Verify features are used correctly for context.

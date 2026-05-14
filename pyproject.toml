@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "rixo-dev-mcp"
+version = "0.1.0"
+description = ""
+authors = ["Rastislav Budinsky <rastislavbudinsky@gmail.com>"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.13"
+mcp = {extras = ["cli"], version = ">=1.13.0"}
+fastapi = ">=0.118.2,<0.119.0"
+uvicorn = {extras = ["standard"], version = ">=0.37.0,<0.38.0"}
+azure-devops = "^7.1.0b4"
+azure-identity = "^1.25.1"
+httpx = ">=0.28.0"
+
+
+[tool.poetry.group.dev.dependencies]
+mypy = "^1.18.2"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
