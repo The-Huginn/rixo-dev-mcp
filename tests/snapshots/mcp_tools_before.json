@@ -1,0 +1,336 @@
+{
+  "add_pr_comment": {
+    "description": "\nAdd inline comment at specific line in the PR's new file version.\n\nArgs:\n    pr_url: Azure DevOps PR URL\n    file_path: File path in repository (e.g. /src/main/File.java)\n    line_start: Line number where comment should appear in the new file\n    comment: Comment text\n    change_tracking_id: File identifier from get_pr_files or get_pr_file_diff\n\nReturns:\n    JSON with thread_id, file_path, line\n",
+    "name": "add_pr_comment",
+    "parameters": {
+      "properties": {
+        "change_tracking_id": {
+          "title": "Change Tracking Id",
+          "type": "integer"
+        },
+        "comment": {
+          "title": "Comment",
+          "type": "string"
+        },
+        "file_path": {
+          "title": "File Path",
+          "type": "string"
+        },
+        "line_start": {
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "pr_url": {
+          "title": "Pr Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pr_url",
+        "file_path",
+        "line_start",
+        "comment",
+        "change_tracking_id"
+      ],
+      "title": "add_pr_commentArguments",
+      "type": "object"
+    }
+  },
+  "get_pr_comments": {
+    "description": "\nRetrieves only unresolved (active) comments and threads for a PR.\n\nArgs:\n    pr_url: Azure DevOps PR URL\n    only_bot_comments: If True, return only threads created by the current user (bot). Default: False\n\nReturns:\n    JSON array of unresolved threads with:\n    - comments (content, author, dates)\n    - status (active - only unresolved threads are returned)\n    - file locations (filePath, line numbers)\n    - iterationContext (which iteration the comment was made on)\n    - changeTrackingId (Azure DevOps file tracking ID)\n",
+    "name": "get_pr_comments",
+    "parameters": {
+      "properties": {
+        "only_bot_comments": {
+          "default": false,
+          "title": "Only Bot Comments",
+          "type": "boolean"
+        },
+        "pr_url": {
+          "title": "Pr Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pr_url"
+      ],
+      "title": "get_pr_commentsArguments",
+      "type": "object"
+    }
+  },
+  "get_pr_details": {
+    "description": "\nGet Azure DevOps PR metadata.\nInput: pr_url - Full Azure DevOps PR URL\nReturns: JSON with title, status, description (first 500 chars), branches, author, repository\n",
+    "name": "get_pr_details",
+    "parameters": {
+      "properties": {
+        "pr_url": {
+          "title": "Pr Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pr_url"
+      ],
+      "title": "get_pr_detailsArguments",
+      "type": "object"
+    }
+  },
+  "get_pr_diff": {
+    "description": "\nGet complete PR diff showing all code changes.\n\nInput: pr_url - Full Azure DevOps PR URL\n\nReturns: Complete diff output for all changed files.\nNote: For large PRs, consider using get_pr_files and get_pr_file_diff instead.\n",
+    "name": "get_pr_diff",
+    "parameters": {
+      "properties": {
+        "pr_url": {
+          "title": "Pr Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pr_url"
+      ],
+      "title": "get_pr_diffArguments",
+      "type": "object"
+    }
+  },
+  "get_pr_file_diff": {
+    "description": "\nGet diff for a specific file in a PR.\n\nArgs:\n    pr_url: Full Azure DevOps PR URL\n    file_path: Full path to file (must start with /)\n\nReturns: JSON with:\n- path: File path\n- changeTrackingId: File identifier\n- changeType: Type of change (add, edit, delete, rename)\n- diff: Unified diff content\n\nUse this to review the actual code changes in a specific file.\n",
+    "name": "get_pr_file_diff",
+    "parameters": {
+      "properties": {
+        "file_path": {
+          "title": "File Path",
+          "type": "string"
+        },
+        "pr_url": {
+          "title": "Pr Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pr_url",
+        "file_path"
+      ],
+      "title": "get_pr_file_diffArguments",
+      "type": "object"
+    }
+  },
+  "get_pr_file_diff_at_iteration": {
+    "description": "\nGet diff for a specific file at a specific PR iteration.\n\nArgs:\n    pr_url: Full Azure DevOps PR URL\n    file_path: Full path to file (must start with /)\n    iteration: Specific iteration number (e.g., 1, 2, 3)\n\nReturns: JSON with:\n- path: File path\n- changeTrackingId: File identifier at that iteration\n- changeType: Type of change (add, edit, delete, rename, not_found)\n- diff: Unified diff content at that iteration\n- iteration: The iteration number requested\n\nUse this to see what the code looked like at a specific iteration,\nespecially when checking if comments from earlier iterations are still valid.\n",
+    "name": "get_pr_file_diff_at_iteration",
+    "parameters": {
+      "properties": {
+        "file_path": {
+          "title": "File Path",
+          "type": "string"
+        },
+        "iteration": {
+          "title": "Iteration",
+          "type": "integer"
+        },
+        "pr_url": {
+          "title": "Pr Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pr_url",
+        "file_path",
+        "iteration"
+      ],
+      "title": "get_pr_file_diff_at_iterationArguments",
+      "type": "object"
+    }
+  },
+  "get_pr_files": {
+    "description": "\nGet list of changed files in a PR with metadata.\n\nInput: pr_url - Full Azure DevOps PR URL\n\nReturns: JSON with:\n- total_files: Total number of changed files\n- repository: Repository info (id, name)\n- files: Array of file objects with:\n  - path: Full file path in repository\n  - changeType: Type of change (add, edit, delete, rename)\n  - changeTrackingId: File identifier\n  - fileExtension: File extension for filtering\n\nUse this to filter files and get metadata before fetching individual diffs.\n",
+    "name": "get_pr_files",
+    "parameters": {
+      "properties": {
+        "pr_url": {
+          "title": "Pr Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pr_url"
+      ],
+      "title": "get_pr_filesArguments",
+      "type": "object"
+    }
+  },
+  "get_rule_group": {
+    "description": "\nRetrieve content from a specific rule group directory (not merged).\n\nArgs:\n    group: Rule group name (e.g., \"core\", \"architecture\", \"style\", \"implementation\", \"coder\", \"reviewer\", \"testing\")\n    framework: Framework name (default: spring)\n\nReturns:\n    JSON with group info and list of files with their content\n",
+    "name": "get_rule_group",
+    "parameters": {
+      "properties": {
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "spring",
+          "title": "Framework"
+        },
+        "group": {
+          "title": "Group",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group"
+      ],
+      "title": "get_rule_groupArguments",
+      "type": "object"
+    }
+  },
+  "load_rules": {
+    "description": "\nLoads and returns the consolidated RIXO project guidelines for a specific agent type.\nRetrieves rules dynamically from the rules directory structure using group-based organization.\n\nArgs:\n    agent_type: The type of agent (planner, coder, reviewer, test-writer, or all for all rules)\n\nReturns:\n    The complete content of RIXO project standards for the specified agent\n",
+    "name": "load_rules",
+    "parameters": {
+      "properties": {
+        "agent_type": {
+          "title": "Agent Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent_type"
+      ],
+      "title": "load_rulesArguments",
+      "type": "object"
+    }
+  },
+  "query_codebase_cypher": {
+    "description": "\nQuery the RIXO Code Graph using natural language. Translates to Cypher and executes against the graph database.\n\nExamples:\n    - \"How many microservices consume ContractCreatedMessage?\"\n    - \"Which classes extend BaseRepository?\"\n    - \"Where is ContractEntity used as input parameter?\"\n    - \"Find all REST controllers in rixo-service-b\"\n\nArgs:\n    query: Natural language query about code structure\n    repo_name: Optional repository name to filter results (e.g., 'rixo-service-b')\n\nReturns:\n    JSON with cypher_query, results, count, success, and error (if any)\n",
+    "name": "query_codebase_cypher",
+    "parameters": {
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "repo_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repo Name"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "query_codebase_cypherArguments",
+      "type": "object"
+    }
+  },
+  "query_codebase_rag": {
+    "description": "\nQuery the RIXO Agentic Code Graph RAG system using natural language. The RAG contains information about all codebases.\nThe agent has capabilities to traverse and search code. It does not have RIXO coding guidelines and codestyle and those\nshould be provided explicitly in the query_context for the agent.\n\nArgs:\n    query: Natural language question about the codebase\n    query_context: Additional context explaining technical terms, coding guidelines, and domain concepts. This helps the RAG agent understand specialized terminology and project-specific patterns.\n    repo_name: Optional repository name to filter results (e.g., 'rixo-service-b')\n    time_budget: Optional time budget in seconds for the RAG agent to process the query before creating final answer (default: 60 seconds)\n\nReturns:\n    JSON with query response from RAG agent\n",
+    "name": "query_codebase_rag",
+    "parameters": {
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "query_context": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query Context"
+        },
+        "repo_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repo Name"
+        },
+        "time_budget": {
+          "default": 480,
+          "title": "Time Budget",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "query_codebase_ragArguments",
+      "type": "object"
+    }
+  },
+  "reply_to_pr_thread": {
+    "description": "\nReply to an existing PR thread, optionally marking it as resolved.\nONLY allows replying to threads created by the bot - refuses to reply to threads created by other users.\n\nArgs:\n    pr_url: Azure DevOps PR URL\n    thread_id: Thread ID to reply to (from get_pr_comments)\n    comment: Reply text as single string\n    resolve: If True, mark thread as resolved\n\nReturns:\n    JSON with thread_id, comment_id, status, and resolution_note\n\nRaises:\n    RuntimeError: If thread was not created by the bot\n",
+    "name": "reply_to_pr_thread",
+    "parameters": {
+      "properties": {
+        "comment": {
+          "title": "Comment",
+          "type": "string"
+        },
+        "pr_url": {
+          "title": "Pr Url",
+          "type": "string"
+        },
+        "resolve": {
+          "default": false,
+          "title": "Resolve",
+          "type": "boolean"
+        },
+        "thread_id": {
+          "title": "Thread Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pr_url",
+        "thread_id",
+        "comment"
+      ],
+      "title": "reply_to_pr_threadArguments",
+      "type": "object"
+    }
+  },
+  "set_pr_approval": {
+    "description": "\nSets the approval vote for a PR. Different vote types have specific meanings in the RIXO workflow.\nValid votes: approve, approve-with-suggestions, wait-for-author, reject, reset\n\nArgs:\n    pr_url: Azure DevOps PR URL\n    vote: Vote type (default \"approve\")\n          - \"approve\": PR is ready to merge (vote value: 10)\n          - \"approve-with-suggestions\": Approved but has minor suggestions (vote value: 5)\n          - \"wait-for-author\": Author needs to make changes (vote value: -5)\n          - \"reject\": PR should not be merged (vote value: -10)\n          - \"reset\": Remove your vote (vote value: 0)\n\nReturns:\n    JSON with vote confirmation, reviewer name, PR ID\n",
+    "name": "set_pr_approval",
+    "parameters": {
+      "properties": {
+        "pr_url": {
+          "title": "Pr Url",
+          "type": "string"
+        },
+        "vote": {
+          "default": "approve",
+          "title": "Vote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pr_url"
+      ],
+      "title": "set_pr_approvalArguments",
+      "type": "object"
+    }
+  }
+}
