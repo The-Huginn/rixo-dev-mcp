@@ -1,9 +1,11 @@
 """HTTP adapter — mounts ToolDef entries as FastAPI routes."""
 
+import inspect
 import logging
-from typing import Any, Dict, List
+from typing import Any, List
 
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 from servers.registry.errors import get_http_status_for_exception
 from servers.registry.types import ToolDef
@@ -29,7 +31,7 @@ def _mount_one(app: FastAPI, tool_def: ToolDef) -> None:
 
     td = tool_def
 
-    async def _endpoint(request: td.params_model) -> Any:  # type: ignore[valid-type]
+    async def _endpoint(request: BaseModel) -> Any:
         try:
             result = await td.handler(request)
             if td.http_response_wrapper is not None:
@@ -43,9 +45,20 @@ def _mount_one(app: FastAPI, tool_def: ToolDef) -> None:
                 logger.warning("Client error in %s: %s", td.name, exc)
             raise HTTPException(status_code=status, detail=str(exc))
 
+    # Patch the function signature so FastAPI picks up the concrete Pydantic
+    # model (not the generic BaseModel annotation above).
     _endpoint.__name__ = f"api_{td.name}"
     _endpoint.__qualname__ = f"api_{td.name}"
     _endpoint.__doc__ = td.description
+    _endpoint.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+        parameters=[
+            inspect.Parameter(
+                "request",
+                kind=inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                annotation=td.params_model,
+            )
+        ]
+    )
 
     app.add_api_route(
         td.http_path,
