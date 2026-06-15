@@ -70,7 +70,14 @@ class RAGService:
                 response = await client.post(url, json=payload, timeout=request_timeout)
                 response.raise_for_status()
                 result = response.json()
-                logger.info("RAG query completed successfully")
+                metrics = result.get("metrics")
+                if metrics:
+                    logger.info(
+                        f"RAG query completed: duration={metrics.get('duration_ms')}ms, "
+                        f"tokens={metrics.get('llm_tokens')}, cache_hit={metrics.get('cache_hit')}"
+                    )
+                else:
+                    logger.info("RAG query completed successfully")
                 return result
         except httpx.HTTPStatusError as e:
             logger.error(f"RAG query failed: {e}")
@@ -129,7 +136,16 @@ class RAGService:
                 response = await client.post(url, json=payload, timeout=self.timeout)
                 response.raise_for_status()
                 result = response.json()
-                logger.info(f"Cypher query completed: success={result.get('success')}, attempts={result.get('attempts')}, count={result.get('count')}")
+                metrics = result.get("metrics")
+                if metrics:
+                    logger.info(
+                        f"Cypher query completed: success={result.get('success')}, "
+                        f"attempts={result.get('attempts')}, count={result.get('count')}, "
+                        f"duration={metrics.get('duration_ms')}ms, "
+                        f"tokens={metrics.get('llm_tokens')}, cache_hit={metrics.get('cache_hit')}"
+                    )
+                else:
+                    logger.info(f"Cypher query completed: success={result.get('success')}, attempts={result.get('attempts')}, count={result.get('count')}")
                 return result
         except httpx.HTTPStatusError as e:
             logger.error(f"Cypher query failed: {e}")
