@@ -301,6 +301,21 @@ async def reply_to_pr_thread(pr_url: str, thread_id: int, comment: str, resolve:
 
 
 @mcp.tool()
+async def get_indexed_repositories() -> str:
+    """
+    List all repositories currently indexed in the RIXO Code Knowledge Base.
+
+    Use this to check which repositories are available for querying before
+    calling query_codebase_rag or query_codebase_cypher with a repo_name filter.
+
+    Returns:
+        JSON array of repository names
+    """
+    repos = await rag_service.get_repositories()
+    return json.dumps(repos, indent=2)
+
+
+@mcp.tool()
 async def query_codebase_rag(query: str, query_context: str | None = None, repo_name: str | None = None, time_budget: int = 480) -> str:
     """
     Query the RIXO Agentic Code Graph RAG system using natural language. The RAG contains information about all codebases.
@@ -355,6 +370,7 @@ def main() -> None:
     logger.info("  - get_pr_file_diff, get_pr_file_diff_at_iteration")
     logger.info("  - add_pr_comment, set_pr_approval")
     logger.info("  - get_pr_comments, reply_to_pr_thread")
+    logger.info("  - get_indexed_repositories")
     logger.info("  - query_codebase_rag, query_codebase_cypher")
 
     mcp.run(transport="streamable-http")

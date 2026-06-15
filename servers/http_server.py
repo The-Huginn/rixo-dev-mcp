@@ -97,6 +97,18 @@ async def health() -> Dict[str, str]:
     return {"status": "healthy", "service": "rixo-dev-mcp"}
 
 
+# Repository index
+@app.get("/api/repositories")
+async def api_get_repositories() -> Dict[str, Any]:
+    """List repositories indexed in the knowledge base."""
+    try:
+        repos = await rag_service.get_repositories()
+        return {"repositories": repos}
+    except Exception as e:
+        logger.exception(f"Error fetching repositories: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Rules tools
 @app.post("/api/load_rules")
 async def api_load_rules(request: LoadRulesRequest) -> Dict[str, str]:
